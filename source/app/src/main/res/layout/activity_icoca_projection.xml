@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black">
+
+    <!-- The ICCOA SDK renders the phone's Miracast stream straight into this surface.
+         Nothing interactive sits on top of it on purpose: the page is a full-screen mirror, and an
+         overlay control would both swallow touches in its own bounds and leak the taps landing
+         just outside it to the phone. Leaving is done with the phone's Home (car home) or the car's
+         Back key (QPlay home); disconnecting lives on the standby screen. -->
+    <SurfaceView
+        android:id="@+id/icoca_surface"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!--
+      「最后一帧」占位层：离开投屏页时拷一张当时的画面，回来先盖在这里，挡住「Surface 重建 →
+      手机推来下一个可解码帧」之间的空窗。
+
+      刻意 **不 clickable**：占位期间触摸要继续透传给下面的 SurfaceView（→ 手机）。它显示的就是
+      用户离开前的那一帧，照着点是对的。
+
+      fitCenter 而不是 fitXY：缓存位图与投屏画面同尺寸、宽高比一致（见 LastFrameCache 的
+      maxEdge，长边超过它才缩），本 View 与 SurfaceView 又都是 match_parent，所以铺满屏时正好
+      1:1 —— 若把位图缩得比 Surface 小，这里就会被放大而发虚。即便将来出现宽高比偏差也只是留
+      黑边，不会把画面拉变形。
+    -->
+    <ImageView
+        android:id="@+id/icoca_last_frame"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
+    <!--
+      Covers the gap between "surface re-created" and "first decoded frame", which the SDK cannot
+      shorten (it waits for the next keyframe). Deliberately the app's own background colour plus a
+      spinner rather than an unexplained black page.
+
+      clickable="true" 是必要的：遮罩可见期间画面还看不见，若触摸继续透传给 SurfaceView，用户
+      就会对着一个看不见的手机界面操作（甚至误触）。这里让遮罩把触摸吃掉，等它消失再放行。
+    -->
+    <LinearLayout
+        android:id="@+id/icoca_resuming"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/da_background"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/da_accent" />
+
+        <TextView
+            android:id="@+id/icoca_resuming_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/da_resuming"
+            android:textColor="@color/da_text"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/icoca_hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="#99000000"
+        android:paddingStart="24dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="12dp"
+        android:text="@string/da_connecting"
+        android:textColor="#CCFFFFFF"
+        android:textSize="20sp"
+        android:visibility="gone" />
+
+</FrameLayout>

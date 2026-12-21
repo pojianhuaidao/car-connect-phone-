@@ -1,0 +1,31 @@
+DPCar 0.1.0 — NOTICE / 修改声明
+=================================
+
+English
+-------
+DPCar is a modified fork of **QPlay 0.8.4** (https://github.com/deku772/QPlay), published under
+the GNU Affero General Public License v3.0 (AGPL-3.0). DPCar is not affiliated with or endorsed
+by the QPlay authors, Baidu, Apple, Huawei, Xiaomi, OPPO, vivo, BYD or any vehicle manufacturer.
+
+This fork modifies QPlay since 2026-12-13 (released 2026-12-18):
+  - Renamed to DPCar; applicationId changed to com.dpcar.app; version 0.1.0 (versionCode 1);
+    new launcher icon (blue rounded square with white "D").
+  - Redesigned Home, Settings, Onboarding and sub-pages with a light Bento layout and a new theme;
+    removed upstream donation QR, QQ group / WeChat prompts and the Home update-check button.
+  - Update check now uses GitHub Releases of https://github.com/nuking303/DPcar.
+  - Cleaned repository documentation/materials: removed legacy release/marketing docs and the
+    old Gitee workflow handover notes. Functional third-party binaries and assets shipped with
+    upstream QPlay (offline MFi identity, HiCar identity, BYD icons, vendor native libraries,
+    prebuilt jars/assets) are intentionally kept for functionality; see THIRD_PARTY_NOTICES.md.
+  - Added third-party notices, license texts, per-file GPL attribution headers for the CarPlay
+    stack files derived from DiPlay / xcertplay, and an open-source license notice on the About page.
+
+Original copyright notices are retained. See THIRD_PARTY_NOTICES.md and the licenses/ directory.
+
+中文
+----
+DPCar 0.1.0 是开源项目 **QPlay 0.8.4**（https://github.com/deku772/QPlay，AGPL-3.0）的修改版
+（fork），沿用 AGPL-3.0 发布。主要修改：更名与改包名 com.dpcar.app、重做全部界面与启动图标、
+删除赞赏/QQ 群/公众号与首页更新按钮、检查更新改走 GitHub Releases（nuking303/DPcar）、
+清理旧发布/推广文档与 Gitee 交接说明；上游随包的功能性二进制与凭据（离线 MFi 身份、HiCar 身份、BYD 图标、厂商 .so 等）
+按 QPlay 打包方式保留；补齐第三方声明、许可证文本、CarPlay 移植文件版权头与关于页开源许可入口。详见 THIRD_PARTY_NOTICES.md。

@@ -1,0 +1,1721 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  DPCar 0.1.0 首页 —— 严格按预览 qplay-ui-preview/v1-bento-light-v2.html 的 CSS 尺寸复刻
+  画布基准 1280×720（mdpi 1dp=1px）：home padding 20/24，顶栏 44，栅格 272 / 1fr / 300，gap 14。
+  所有功能 id 与 QPlay 0.8.4 / HomeFragment 保持一致；已删：reward_qr、home_qq_group、follow_wechat、
+  update_check_button、headline、description、action_row_*。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/da_background"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp"
+    android:paddingTop="20dp">
+
+    <!-- ══════════════ 顶栏（height 44） ══════════════ -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_dpcar_logo" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/da_brand"
+                android:textColor="@color/da_text"
+                android:textSize="23sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/version_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_badge"
+                android:fontFamily="sans-serif-medium"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:textColor="@color/da_muted"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:letterSpacing="0.06"
+                android:text="@string/da_tagline"
+                android:textColor="@color/da_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/rotate_button"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:minWidth="0dp"
+            android:paddingStart="13dp"
+            android:paddingEnd="13dp"
+            android:text="@string/home_rotate_display"
+            android:textAllCaps="false"
+            android:textColor="@color/da_text"
+            android:textSize="13.5sp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            app:backgroundTint="@color/da_surface"
+            app:cornerRadius="11dp"
+            app:icon="@drawable/ic_tb_rotate"
+            app:iconGravity="textStart"
+            app:iconPadding="6dp"
+            app:iconSize="16dp"
+            app:iconTint="@color/da_muted"
+            app:strokeColor="@color/da_border" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/exit_button"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:layout_marginStart="8dp"
+            android:minWidth="0dp"
+            android:paddingStart="13dp"
+            android:paddingEnd="13dp"
+            android:text="@string/da_close"
+            android:textAllCaps="false"
+            android:textColor="@color/da_text"
+            android:textSize="13.5sp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            app:backgroundTint="@color/da_surface"
+            app:cornerRadius="11dp"
+            app:icon="@drawable/ic_tb_home"
+            app:iconGravity="textStart"
+            app:iconPadding="6dp"
+            app:iconSize="16dp"
+            app:iconTint="@color/da_muted"
+            app:strokeColor="@color/da_border" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings_button"
+            style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:layout_marginStart="8dp"
+            android:minWidth="0dp"
+            android:paddingStart="13dp"
+            android:paddingEnd="13dp"
+            android:text="@string/da_settings"
+            android:textAllCaps="false"
+            android:textColor="@color/da_accent"
+            android:textSize="13.5sp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            app:backgroundTint="@color/da_accent_soft"
+            app:cornerRadius="11dp"
+            app:icon="@drawable/ic_tb_settings"
+            app:iconGravity="textStart"
+            app:iconPadding="6dp"
+            app:iconSize="16dp"
+            app:iconTint="@color/da_accent" />
+    </LinearLayout>
+
+    <!-- ══════════════ 主栅格（gap 14） ══════════════ -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="14dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/home_root"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingBottom="20dp">
+
+            <LinearLayout
+                android:id="@+id/bento_row"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <!-- ── 左栏 272：投屏模式（卡片撑满列高，4 个模式等分） ── -->
+                <LinearLayout
+                    android:id="@+id/left_col"
+                    android:layout_width="272dp"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/da_card"
+                        android:orientation="vertical"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingTop="16dp"
+                        android:paddingBottom="12dp">
+
+                        <TextView
+                            android:id="@+id/mode_selection_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.06"
+                            android:paddingStart="6dp"
+                            android:paddingEnd="6dp"
+                            android:paddingBottom="2dp"
+                            android:text="@string/mode_selection_title"
+                            android:textColor="@color/da_muted"
+                            android:textSize="12sp" />
+
+                        <!-- 模式卡由 HomeFragment.buildModeCards() 用 item_mode_card.xml 动态填充 -->
+                        <LinearLayout
+                            android:id="@+id/mode_toggle_group"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_marginTop="2dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical" />
+
+                        <TextView
+                            android:id="@+id/mode_hint"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/mode_carlink_desc"
+                            android:textColor="@color/da_muted"
+                            android:textSize="12sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ── 中栏 1fr ══ -->
+                <LinearLayout
+                    android:id="@+id/center_col"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <!-- Hero 卡（flex:1，内容垂直居中） -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_hero"
+                        android:gravity="center_vertical"
+                        android:orientation="vertical"
+                        android:paddingStart="24dp"
+                        android:paddingEnd="24dp"
+                        android:paddingTop="18dp"
+                        android:paddingBottom="18dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="sans-serif-medium"
+                                android:letterSpacing="0.06"
+                                android:text="@string/home_status_label"
+                                android:textColor="@color/da_muted"
+                                android:textSize="12sp" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_chip"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingStart="11dp"
+                                android:paddingEnd="11dp"
+                                android:paddingTop="4dp"
+                                android:paddingBottom="4dp">
+
+                                <View
+                                    android:layout_width="6dp"
+                                    android:layout_height="6dp"
+                                    android:background="@drawable/bg_dot_ok" />
+
+                                <TextView
+                                    android:id="@+id/status_chip"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/status_chip_carlink"
+                                    android:textColor="@color/da_muted"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/bg_pulse" />
+
+                            <TextView
+                                android:id="@+id/connection_status"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:layout_weight="1"
+                                android:accessibilityLiveRegion="polite"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/da_ready"
+                                android:textColor="@color/da_text"
+                                android:textSize="32sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/hint_text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:lineSpacingExtra="4dp"
+                            android:text="@string/da_hint"
+                            android:textColor="@color/da_muted"
+                            android:textSize="13.5sp" />
+
+                        <!-- HiCar 实时进度（扫描/连接步骤等，空时隐藏） -->
+                        <TextView
+                            android:id="@+id/hicar_status"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:lineSpacingExtra="2dp"
+                            android:textColor="@color/da_accent"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+
+                        <!-- CarLink 配对码（自适应宽度，左对齐） -->
+                        <LinearLayout
+                            android:id="@+id/pairing_code_block"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/bg_pin"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:paddingTop="10dp"
+                            android:paddingBottom="10dp"
+                            android:visibility="gone">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/da_pin_label"
+                                    android:textColor="@color/da_muted"
+                                    android:textSize="12sp" />
+
+                                <TextView
+                                    android:id="@+id/pairing_code"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:fontFamily="monospace"
+                                    android:letterSpacing="0.12"
+                                    android:textColor="@color/da_text"
+                                    android:textSize="34sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/refresh_pin_button"
+                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="34dp"
+                                android:layout_marginStart="20dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="12dp"
+                                android:text="@string/da_refresh_pin"
+                                android:textAllCaps="false"
+                                android:textColor="@color/da_text"
+                                android:textSize="13sp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                app:backgroundTint="@color/da_surface"
+                                app:cornerRadius="9dp"
+                                app:strokeColor="@color/da_border" />
+                        </LinearLayout>
+
+                        <!-- HiCar 连接码 + 二维码（宽度自适应，左对齐） -->
+                        <LinearLayout
+                            android:id="@+id/hicar_pin_block"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/bg_pin"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="12dp"
+                            android:paddingTop="10dp"
+                            android:paddingBottom="10dp"
+                            android:visibility="gone">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="0"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/hicar_pin_label"
+                                    android:textColor="@color/da_muted"
+                                    android:textSize="12sp" />
+
+                                <TextView
+                                    android:id="@+id/hicar_pin"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:fontFamily="monospace"
+                                    android:letterSpacing="0.12"
+                                    android:textColor="@color/da_text"
+                                    android:textSize="34sp"
+                                    android:textStyle="bold"
+                                    android:visibility="gone" />
+                            </LinearLayout>
+
+                            <!-- 大二维码：占满连接码右侧区域（150dp，白底圆角 + 细描边） -->
+                            <Space
+                                android:layout_width="0dp"
+                                android:layout_height="1dp"
+                                android:layout_weight="1" />
+
+                            <ImageView
+                                android:id="@+id/hicar_qr"
+                                android:layout_width="150dp"
+                                android:layout_height="150dp"
+                                android:layout_marginStart="12dp"
+                                android:background="@drawable/bg_qr"
+                                android:contentDescription="@null"
+                                android:padding="6dp"
+                                android:scaleType="fitCenter"
+                                android:visibility="gone" />
+                        </LinearLayout>
+
+                        <!-- Hero 按钮区 -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:id="@+id/link_action_row"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/connect_button"
+                                    style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="54dp"
+                                    android:minWidth="0dp"
+                                    android:paddingStart="34dp"
+                                    android:paddingEnd="34dp"
+                                    android:text="@string/da_reconnect"
+                                    android:textAllCaps="false"
+                                    android:textColor="@color/da_background"
+                                    android:textSize="17sp"
+                                    android:textStyle="bold"
+                                    android:visibility="gone"
+                                    app:backgroundTint="@color/da_accent"
+                                    app:cornerRadius="14dp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/disconnect_button"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="44dp"
+                                    android:layout_marginStart="10dp"
+                                    android:minWidth="0dp"
+                                    android:paddingStart="20dp"
+                                    android:paddingEnd="20dp"
+                                    android:text="@string/shortcut_disconnect_title"
+                                    android:textAllCaps="false"
+                                    android:textColor="@color/da_text"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold"
+                                    android:visibility="gone"
+                                    app:backgroundTint="@color/da_surface"
+                                    app:cornerRadius="12dp"
+                                    app:strokeColor="@color/da_border" />
+                            </LinearLayout>
+
+                            <!-- 兼容保留：CarLink 已连接时的第二个「打开投屏」按钮不再显示（由 connect_button 承担） -->
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/wifi_button"
+                                android:layout_width="0dp"
+                                android:layout_height="0dp"
+                                android:visibility="gone"
+                                android:text="@string/da_open" />
+
+                            <!-- HiCar 主按钮（开始连接 / 停止） -->
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/hicar_open_button"
+                                style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="54dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="34dp"
+                                android:paddingEnd="34dp"
+                                android:text="@string/da_reconnect"
+                                android:textAllCaps="false"
+                                android:textColor="@color/da_background"
+                                android:textSize="17sp"
+                                android:textStyle="bold"
+                                android:visibility="gone"
+                                app:backgroundTint="@color/da_accent"
+                                app:cornerRadius="14dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- 配置区：CarLink 两卡 / HiCar 宽卡 / CarLife 宽卡 / CarPlay 宽卡 -->
+                    <LinearLayout
+                        android:id="@+id/config_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <!-- CarLink：连接 -->
+                        <LinearLayout
+                            android:id="@+id/card_connect"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@drawable/da_card"
+                            android:orientation="vertical"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:paddingTop="12dp"
+                            android:paddingBottom="12dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:letterSpacing="0.06"
+                                android:text="@string/home_conn_card_title"
+                                android:textColor="@color/da_muted"
+                                android:textSize="12sp" />
+
+                            <LinearLayout
+                                android:id="@+id/block_link_mode"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="7dp"
+                                    android:gravity="center_vertical"
+                                    android:minHeight="34dp"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:fontFamily="sans-serif-medium"
+                                        android:text="@string/link_mode_label"
+                                        android:textColor="@color/da_text"
+                                        android:textSize="13.5sp" />
+
+                                    <com.google.android.material.button.MaterialButtonToggleGroup
+                                        android:id="@+id/link_mode_tabs"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:background="@drawable/bg_seg"
+                                        android:padding="3dp"
+                                        app:checkedButton="@id/link_mode_wireless"
+                                        app:selectionRequired="true"
+                                        app:singleSelection="true">
+
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/link_mode_wireless"
+                                            style="@style/DpSegButton"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="32dp"
+                                            android:text="@string/link_mode_wireless" />
+
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/link_mode_usb"
+                                            style="@style/DpSegButton"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="32dp"
+                                            android:text="@string/link_mode_usb" />
+                                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="7dp"
+                                    android:gravity="center_vertical"
+                                    android:minHeight="34dp"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:fontFamily="sans-serif-medium"
+                                        android:text="@string/home_net_mode_label"
+                                        android:textColor="@color/da_text"
+                                        android:textSize="13.5sp" />
+
+                                    <com.google.android.material.button.MaterialButtonToggleGroup
+                                        android:id="@+id/carlink_wifi_tabs"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:background="@drawable/bg_seg"
+                                        android:padding="3dp"
+                                        app:checkedButton="@id/carlink_wifi_direct"
+                                        app:selectionRequired="true"
+                                        app:singleSelection="true">
+
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/carlink_wifi_direct"
+                                            style="@style/DpSegButton"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="32dp"
+                                            android:text="@string/hicar_wifi_direct" />
+
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/carlink_wifi_hotspot"
+                                            style="@style/DpSegButton"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="32dp"
+                                            android:text="@string/hicar_wifi_hotspot" />
+                                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/carlink_p2p_fail_notice"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="5dp"
+                                    android:text="@string/carlink_p2p_fail_notice"
+                                    android:textColor="@color/da_muted"
+                                    android:textSize="11.5sp" />
+
+                                <!-- 车载热点内联配置：热点名称 / 热点密码（预览：行式标签 + 输入框） -->
+                                <LinearLayout
+                                    android:id="@+id/carlink_hotspot_config"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="7dp"
+                                    android:orientation="vertical"
+                                    android:visibility="gone">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:gravity="center_vertical"
+                                        android:minHeight="34dp"
+                                        android:orientation="horizontal">
+
+                                        <TextView
+                                            android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_weight="1"
+                                            android:fontFamily="sans-serif-medium"
+                                            android:text="@string/hotspot_name_hint"
+                                            android:textColor="@color/da_text"
+                                            android:textSize="13.5sp" />
+
+                                        <EditText
+                                            android:id="@+id/carlink_hotspot_ssid"
+                                            android:layout_width="168dp"
+                                            android:layout_height="36dp"
+                                            android:background="@drawable/bg_input"
+                                            android:hint="@string/hotspot_name_hint"
+                                            android:inputType="text"
+                                            android:maxLines="1"
+                                            android:paddingStart="10dp"
+                                            android:paddingEnd="10dp"
+                                            android:singleLine="true"
+                                            android:textColor="@color/da_text"
+                                            android:textColorHint="@color/da_muted"
+                                            android:textSize="13sp" />
+                                    </LinearLayout>
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="7dp"
+                                        android:gravity="center_vertical"
+                                        android:minHeight="34dp"
+                                        android:orientation="horizontal">
+
+                                        <TextView
+                                            android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_weight="1"
+                                            android:fontFamily="sans-serif-medium"
+                                            android:text="@string/hotspot_password_hint"
+                                            android:textColor="@color/da_text"
+                                            android:textSize="13.5sp" />
+
+                                        <EditText
+                                            android:id="@+id/carlink_hotspot_password"
+                                            android:layout_width="168dp"
+                                            android:layout_height="36dp"
+                                            android:background="@drawable/bg_input"
+                                            android:hint="@string/hotspot_password_hint"
+                                            android:inputType="text"
+                                            android:maxLines="1"
+                                            android:paddingStart="10dp"
+                                            android:paddingEnd="10dp"
+                                            android:singleLine="true"
+                                            android:textColor="@color/da_text"
+                                            android:textColorHint="@color/da_muted"
+                                            android:textSize="13sp" />
+                                    </LinearLayout>
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <!-- 热点提示（顶部分隔线由 bg_notice 绘制） -->
+                            <TextView
+                                android:id="@+id/hotspot_notice"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:background="@drawable/bg_notice"
+                                android:lineSpacingExtra="2dp"
+                                android:paddingTop="8dp"
+                                android:text="@string/hotspot_off_notice"
+                                android:textColor="@color/da_muted"
+                                android:textSize="11.5sp" />
+
+                            <LinearLayout
+                                android:id="@+id/hotspot_row"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/hotspot_system_settings_button"
+                                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="32dp"
+                                    android:minWidth="0dp"
+                                    android:paddingStart="4dp"
+                                    android:paddingEnd="4dp"
+                                    android:text="@string/home_hotspot_link"
+                                    android:textAllCaps="false"
+                                    android:textColor="@color/da_accent"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold"
+                                    android:insetTop="0dp"
+                                    android:insetBottom="0dp"
+                                    app:backgroundTint="@android:color/transparent" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- CarLink：画面 -->
+                        <LinearLayout
+                            android:id="@+id/card_display"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/da_card"
+                            android:orientation="vertical"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:paddingTop="12dp"
+                            android:paddingBottom="12dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:letterSpacing="0.06"
+                                android:text="@string/home_display_card_title"
+                                android:textColor="@color/da_muted"
+                                android:textSize="12sp" />
+
+                            <LinearLayout
+                                android:id="@+id/block_resolution"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="7dp"
+                                android:gravity="center_vertical"
+                                android:minHeight="34dp"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/cast_res_label"
+                                    android:textColor="@color/da_text"
+                                    android:textSize="13.5sp" />
+
+                                <com.google.android.material.button.MaterialButtonToggleGroup
+                                    android:id="@+id/cast_resolution_tabs"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bg_seg"
+                                    android:padding="3dp"
+                                    app:checkedButton="@id/cast_resolution_2k"
+                                    app:selectionRequired="true"
+                                    app:singleSelection="true">
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/cast_resolution_2k"
+                                        style="@style/DpSegButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="32dp"
+                                        android:text="@string/cast_res_2k" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/cast_resolution_1080"
+                                        style="@style/DpSegButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="32dp"
+                                        android:text="@string/cast_res_1080" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/cast_resolution_720"
+                                        style="@style/DpSegButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="32dp"
+                                        android:text="@string/cast_res_720" />
+                                </com.google.android.material.button.MaterialButtonToggleGroup>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/block_fps"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="7dp"
+                                android:gravity="center_vertical"
+                                android:minHeight="34dp"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/cast_fps_quick"
+                                    android:textColor="@color/da_text"
+                                    android:textSize="13.5sp" />
+
+                                <com.google.android.material.button.MaterialButtonToggleGroup
+                                    android:id="@+id/cast_fps_tabs"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bg_seg"
+                                    android:padding="3dp"
+                                    app:checkedButton="@id/cast_fps_60"
+                                    app:selectionRequired="true"
+                                    app:singleSelection="true">
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/cast_fps_30"
+                                        style="@style/DpSegButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="32dp"
+                                        android:text="@string/cast_fps_30" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/cast_fps_60"
+                                        style="@style/DpSegButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="32dp"
+                                        android:text="@string/cast_fps_60" />
+                                </com.google.android.material.button.MaterialButtonToggleGroup>
+                            </LinearLayout>
+
+                            <!-- 投屏逻辑 DPI（上游 0.8.25 的 block_cast_dpi，2026-12-20 增量移植）：
+                                 与「像素密度」（车机自身渲染密度）区分——这一项是让手机按指定 DPI
+                                 缩放 CarLink 画面，调低排布更密、组件更多。0 = 自动（车机真实密度）。
+                                 沿用 DPCar 既有行内样式（DpSegButton + 单按钮），不套上游 OutlinedButton。 -->
+                            <LinearLayout
+                                android:id="@+id/block_cast_dpi"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="7dp"
+                                android:gravity="center_vertical"
+                                android:minHeight="34dp"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/cast_dpi_quick"
+                                    android:textColor="@color/da_text"
+                                    android:textSize="13.5sp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/cast_dpi_btn"
+                                    style="@style/DpSegButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="32dp"
+                                    android:minWidth="96dp"
+                                    android:text="@string/auto" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/block_carlink_band"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="7dp"
+                                android:gravity="center_vertical"
+                                android:minHeight="34dp"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/hicar_band_title"
+                                    android:textColor="@color/da_text"
+                                    android:textSize="13.5sp" />
+
+                                <com.google.android.material.button.MaterialButtonToggleGroup
+                                    android:id="@+id/carlink_band_tabs"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bg_seg"
+                                    android:padding="3dp"
+                                    app:checkedButton="@id/carlink_band_24"
+                                    app:selectionRequired="true"
+                                    app:singleSelection="true">
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/carlink_band_24"
+                                        style="@style/DpSegButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="32dp"
+                                        android:text="@string/hicar_band_value_24" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/carlink_band_5"
+                                        style="@style/DpSegButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="32dp"
+                                        android:text="@string/hicar_band_value_5" />
+                                </com.google.android.material.button.MaterialButtonToggleGroup>
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- CarLife 宽卡（仅 CarLife 显示） -->
+                    <LinearLayout
+                        android:id="@+id/card_carlife"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/da_card"
+                        android:orientation="vertical"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.06"
+                            android:text="@string/home_conn_card_title"
+                            android:textColor="@color/da_muted"
+                            android:textSize="12sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="7dp"
+                            android:gravity="center_vertical"
+                            android:minHeight="34dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/link_mode_label"
+                                android:textColor="@color/da_text"
+                                android:textSize="13.5sp" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_seg"
+                                android:padding="3dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="32dp"
+                                    android:background="@drawable/bg_seg_on"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:gravity="center"
+                                    android:paddingStart="24dp"
+                                    android:paddingEnd="24dp"
+                                    android:text="@string/carlife_usb_wired"
+                                    android:textColor="@color/da_accent"
+                                    android:textSize="13.5sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/bg_notice"
+                            android:lineSpacingExtra="2dp"
+                            android:paddingTop="8dp"
+                            android:text="@string/da_hint_carlife"
+                            android:textColor="@color/da_muted"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- CarPlay 宽卡（仅 CarPlay 显示） -->
+                    <LinearLayout
+                        android:id="@+id/card_carplay"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/da_card"
+                        android:orientation="vertical"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.06"
+                            android:text="@string/home_conn_card_title"
+                            android:textColor="@color/da_muted"
+                            android:textSize="12sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="7dp"
+                            android:gravity="center_vertical"
+                            android:minHeight="34dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/carplay_available_channels"
+                                android:textColor="@color/da_text"
+                                android:textSize="13.5sp" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bg_chip"
+                                    android:paddingStart="11dp"
+                                    android:paddingEnd="11dp"
+                                    android:paddingTop="5dp"
+                                    android:paddingBottom="5dp"
+                                    android:text="@string/hicar_wifi_hotspot"
+                                    android:textColor="@color/da_text"
+                                    android:textSize="12.5sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:background="@drawable/bg_chip"
+                                    android:paddingStart="11dp"
+                                    android:paddingEnd="11dp"
+                                    android:paddingTop="5dp"
+                                    android:paddingBottom="5dp"
+                                    android:text="@string/hicar_wifi_direct"
+                                    android:textColor="@color/da_text"
+                                    android:textSize="12.5sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:background="@drawable/bg_chip"
+                                    android:paddingStart="11dp"
+                                    android:paddingEnd="11dp"
+                                    android:paddingTop="5dp"
+                                    android:paddingBottom="5dp"
+                                    android:text="@string/chip_usb_cable"
+                                    android:textColor="@color/da_text"
+                                    android:textSize="12.5sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="7dp"
+                            android:gravity="center_vertical"
+                            android:minHeight="34dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/hicar_wifi_hotspot"
+                                android:textColor="@color/da_text"
+                                android:textSize="13.5sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/carplay_hotspot_button"
+                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="34dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="12dp"
+                                android:text="@string/home_hotspot_link"
+                                android:textAllCaps="false"
+                                android:textColor="@color/da_text"
+                                android:textSize="13sp"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                app:backgroundTint="@color/da_surface"
+                                app:cornerRadius="9dp"
+                                app:strokeColor="@color/da_border" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/bg_notice"
+                            android:lineSpacingExtra="2dp"
+                            android:paddingTop="8dp"
+                            android:text="@string/home_carplay_iphone"
+                            android:textColor="@color/da_muted"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <!-- HiCar 宽卡（仅 HiCar 显示，覆盖整列宽） -->
+                    <LinearLayout
+                        android:id="@+id/hicar_card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/da_card"
+                        android:orientation="vertical"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:id="@+id/block_hicar"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:letterSpacing="0.06"
+                                android:text="@string/hicar_panel_label"
+                                android:textColor="@color/da_muted"
+                                android:textSize="12sp" />
+
+                            <!-- 原车 HiCar 冲突提示 -->
+                            <LinearLayout
+                                android:id="@+id/hicar_native_card"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:background="@drawable/bg_pin"
+                                android:orientation="vertical"
+                                android:padding="12dp"
+                                android:visibility="gone">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/hicar_native_title"
+                                    android:textColor="@color/da_warn"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/hicar_native_message"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:lineSpacingExtra="2dp"
+                                    android:text="@string/hicar_native_hint"
+                                    android:textColor="@color/da_text"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <!-- 连接方式 -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="7dp"
+                                android:gravity="center_vertical"
+                                android:minHeight="34dp"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/link_mode_label"
+                                    android:textColor="@color/da_text"
+                                    android:textSize="13.5sp" />
+
+                                <com.google.android.material.button.MaterialButtonToggleGroup
+                                    android:id="@+id/hicar_link_tabs"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bg_seg"
+                                    android:padding="3dp"
+                                    app:checkedButton="@id/hicar_link_wireless"
+                                    app:selectionRequired="true"
+                                    app:singleSelection="true">
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/hicar_link_wireless"
+                                        style="@style/DpSegButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="32dp"
+                                        android:text="@string/hicar_wireless" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/hicar_link_wired"
+                                        style="@style/DpSegButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="32dp"
+                                        android:text="@string/hicar_wired" />
+                                </com.google.android.material.button.MaterialButtonToggleGroup>
+                            </LinearLayout>
+
+                            <!-- 建网方式 -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="7dp"
+                                android:gravity="center_vertical"
+                                android:minHeight="34dp"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/home_net_mode_label"
+                                    android:textColor="@color/da_text"
+                                    android:textSize="13.5sp" />
+
+                                <com.google.android.material.button.MaterialButtonToggleGroup
+                                    android:id="@+id/hicar_wifi_tabs"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bg_seg"
+                                    android:padding="3dp"
+                                    app:checkedButton="@id/hicar_wifi_direct"
+                                    app:selectionRequired="true"
+                                    app:singleSelection="true">
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/hicar_wifi_direct"
+                                        style="@style/DpSegButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="32dp"
+                                        android:text="@string/hicar_wifi_direct" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/hicar_wifi_hotspot"
+                                        style="@style/DpSegButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="32dp"
+                                        android:text="@string/hicar_wifi_hotspot" />
+                                </com.google.android.material.button.MaterialButtonToggleGroup>
+                            </LinearLayout>
+
+                            <!-- 无线配置：车机蓝牙地址 + 热点名称/密码 + 频段 -->
+                            <LinearLayout
+                                android:id="@+id/hicar_config"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="7dp"
+                                    android:gravity="center_vertical"
+                                    android:minHeight="34dp"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:fontFamily="sans-serif-medium"
+                                        android:text="@string/hicar_bt_hint_label"
+                                        android:textColor="@color/da_text"
+                                        android:textSize="13.5sp" />
+
+                                    <EditText
+                                        android:id="@+id/hicar_bt_input"
+                                        android:layout_width="168dp"
+                                        android:layout_height="36dp"
+                                        android:background="@drawable/bg_input"
+                                        android:hint="AA:BB:CC:DD:EE:FF"
+                                        android:imeOptions="actionDone"
+                                        android:inputType="textVisiblePassword"
+                                        android:maxLines="1"
+                                        android:paddingStart="10dp"
+                                        android:paddingEnd="10dp"
+                                        android:singleLine="true"
+                                        android:textColor="@color/da_text"
+                                        android:textColorHint="@color/da_muted"
+                                        android:textSize="13sp" />
+                                </LinearLayout>
+
+                                <LinearLayout
+                                    android:id="@+id/hicar_hotspot_config"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical"
+                                    android:visibility="gone">
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="7dp"
+                                        android:gravity="center_vertical"
+                                        android:minHeight="34dp"
+                                        android:orientation="horizontal">
+
+                                        <TextView
+                                            android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_weight="1"
+                                            android:fontFamily="sans-serif-medium"
+                                            android:text="@string/hotspot_name_hint"
+                                            android:textColor="@color/da_text"
+                                            android:textSize="13.5sp" />
+
+                                        <EditText
+                                            android:id="@+id/hicar_hotspot_ssid"
+                                            android:layout_width="168dp"
+                                            android:layout_height="36dp"
+                                            android:background="@drawable/bg_input"
+                                            android:hint="@string/hotspot_name_hint"
+                                            android:inputType="text"
+                                            android:maxLines="1"
+                                            android:paddingStart="10dp"
+                                            android:paddingEnd="10dp"
+                                            android:singleLine="true"
+                                            android:textColor="@color/da_text"
+                                            android:textColorHint="@color/da_muted"
+                                            android:textSize="13sp" />
+                                    </LinearLayout>
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="7dp"
+                                        android:gravity="center_vertical"
+                                        android:minHeight="34dp"
+                                        android:orientation="horizontal">
+
+                                        <TextView
+                                            android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_weight="1"
+                                            android:fontFamily="sans-serif-medium"
+                                            android:text="@string/hotspot_password_hint"
+                                            android:textColor="@color/da_text"
+                                            android:textSize="13.5sp" />
+
+                                        <EditText
+                                            android:id="@+id/hicar_hotspot_password"
+                                            android:layout_width="168dp"
+                                            android:layout_height="36dp"
+                                            android:background="@drawable/bg_input"
+                                            android:hint="@string/hotspot_password_hint"
+                                            android:inputType="text"
+                                            android:maxLines="1"
+                                            android:paddingStart="10dp"
+                                            android:paddingEnd="10dp"
+                                            android:singleLine="true"
+                                            android:textColor="@color/da_text"
+                                            android:textColorHint="@color/da_muted"
+                                            android:textSize="13sp" />
+                                    </LinearLayout>
+
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="7dp"
+                                        android:gravity="center_vertical"
+                                        android:minHeight="34dp"
+                                        android:orientation="horizontal">
+
+                                        <TextView
+                                            android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_weight="1"
+                                            android:fontFamily="sans-serif-medium"
+                                            android:text="@string/hicar_band_title"
+                                            android:textColor="@color/da_text"
+                                            android:textSize="13.5sp" />
+
+                                        <com.google.android.material.button.MaterialButtonToggleGroup
+                                            android:id="@+id/hicar_band_tabs"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:background="@drawable/bg_seg"
+                                            android:padding="3dp"
+                                            app:checkedButton="@id/hicar_band_24"
+                                            app:selectionRequired="true"
+                                            app:singleSelection="true">
+
+                                            <com.google.android.material.button.MaterialButton
+                                                android:id="@+id/hicar_band_24"
+                                                style="@style/DpSegButton"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="32dp"
+                                                android:text="@string/hicar_band_value_24" />
+
+                                            <com.google.android.material.button.MaterialButton
+                                                android:id="@+id/hicar_band_5"
+                                                style="@style/DpSegButton"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="32dp"
+                                                android:text="@string/hicar_band_value_5" />
+                                        </com.google.android.material.button.MaterialButtonToggleGroup>
+                                    </LinearLayout>
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <!-- 有线网络方式（仅有线档显示，文案由代码填写） -->
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/hicar_wired_net_button"
+                                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="36dp"
+                                android:layout_marginTop="7dp"
+                                android:minWidth="0dp"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="12dp"
+                                android:text="@string/hicar_wired_net_title"
+                                android:textAllCaps="false"
+                                android:textColor="@color/da_text"
+                                android:textSize="13sp"
+                                android:visibility="gone"
+                                app:backgroundTint="@color/da_surface"
+                                app:cornerRadius="9dp"
+                                app:strokeColor="@color/da_border" />
+
+                            <LinearLayout
+                                android:id="@+id/hicar_vpn_card"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="7dp"
+                                android:background="@drawable/bg_pin"
+                                android:orientation="vertical"
+                                android:padding="12dp"
+                                android:visibility="gone">
+
+                                <TextView
+                                    android:id="@+id/hicar_vpn_message"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:lineSpacingExtra="2dp"
+                                    android:textColor="@color/da_muted"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <!-- 音频声道（两颗 chip 式按钮，文案由代码填写） -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="7dp"
+                                android:gravity="center_vertical"
+                                android:minHeight="34dp"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:text="@string/hicar_audio_channel"
+                                    android:textColor="@color/da_text"
+                                    android:textSize="13.5sp" />
+
+                                <LinearLayout
+                                    android:id="@+id/hicar_audio_row"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/hicar_nav_stream_button"
+                                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="32dp"
+                                        android:minWidth="0dp"
+                                        android:paddingStart="11dp"
+                                        android:paddingEnd="11dp"
+                                        android:text="@string/hicar_nav_stream"
+                                        android:textAllCaps="false"
+                                        android:textColor="@color/da_text"
+                                        android:textSize="12.5sp"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        app:backgroundTint="@color/da_chip_bg"
+                                        app:cornerRadius="999dp" />
+
+                                    <com.google.android.material.button.MaterialButton
+                                        android:id="@+id/hicar_media_stream_button"
+                                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="32dp"
+                                        android:layout_marginStart="6dp"
+                                        android:minWidth="0dp"
+                                        android:paddingStart="11dp"
+                                        android:paddingEnd="11dp"
+                                        android:text="@string/hicar_media_stream"
+                                        android:textAllCaps="false"
+                                        android:textColor="@color/da_text"
+                                        android:textSize="12.5sp"
+                                        android:insetTop="0dp"
+                                        android:insetBottom="0dp"
+                                        app:backgroundTint="@color/da_chip_bg"
+                                        app:cornerRadius="999dp" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/hicar_hint"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:background="@drawable/bg_notice"
+                                android:lineSpacingExtra="2dp"
+                                android:paddingTop="8dp"
+                                android:text="@string/hicar_hint_common"
+                                android:textColor="@color/da_muted"
+                                android:textSize="11.5sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ── 右栏 300：IP + 指南（卡片等高撑满） ── -->
+                <LinearLayout
+                    android:id="@+id/info_row"
+                    android:layout_width="300dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="14dp"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/ip_card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/da_card"
+                        android:orientation="vertical"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:paddingTop="15dp"
+                        android:paddingBottom="15dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.06"
+                            android:text="@string/home_ip_label"
+                            android:textColor="@color/da_muted"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/home_ip_address"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="monospace"
+                            android:text="@string/home_ip_unavailable"
+                            android:textColor="@color/da_text"
+                            android:textSize="21sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/home_log_guide"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:lineSpacingExtra="2dp"
+                            android:text="@string/home_log_guide"
+                            android:textColor="@color/da_muted"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/guide_card"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_marginTop="14dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/da_card"
+                        android:orientation="vertical"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:paddingTop="15dp"
+                        android:paddingBottom="15dp">
+
+                        <TextView
+                            android:id="@+id/guide_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.06"
+                            android:text="@string/home_carlink_guide"
+                            android:textColor="@color/da_muted"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/guide_line0"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:lineSpacingExtra="3dp"
+                            android:text="@string/home_carlink_all_android"
+                            android:textColor="@color/da_text"
+                            android:textSize="12.5sp"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/guide_line1"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:lineSpacingExtra="3dp"
+                            android:text="@string/home_carlink_oppo"
+                            android:textColor="@color/da_muted"
+                            android:textSize="12.5sp" />
+
+                        <TextView
+                            android:id="@+id/guide_line2"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:lineSpacingExtra="3dp"
+                            android:text="@string/home_carlink_xiaomi"
+                            android:textColor="@color/da_muted"
+                            android:textSize="12.5sp" />
+
+                        <TextView
+                            android:id="@+id/guide_line3"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:lineSpacingExtra="3dp"
+                            android:text="@string/home_carlink_all_android"
+                            android:textColor="@color/da_muted"
+                            android:textSize="12.5sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

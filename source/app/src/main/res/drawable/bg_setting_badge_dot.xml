@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 设置项/入口红点：有待提示状态时显示（通用提醒点，与在线更新无关）。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/da_badge_dot" />
+</shape>

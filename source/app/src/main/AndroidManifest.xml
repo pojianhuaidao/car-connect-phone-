@@ -1,0 +1,582 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- low 构建（老车机）额外覆写 contract 库的 minSdk；普通构建保持原列表。 -->
+    <uses-sdk tools:overrideLibrary="${overrideLibraries}" />
+
+    <queries>
+        <intent>
+            <action android:name="android.settings.WIFI_SETTINGS" />
+        </intent>
+        <!--
+            AP 复用引导（方�?G2）：跳转「车机热点设置」前�?resolveActivity 探测热点页是�?            存在（不存在则降级跳无线设置总入口）。targetSdk 30+ 包可见性会滤掉未声明的
+            intent，必须显式声明这�?action 才能探得到�?        -->
+        <intent>
+            <action android:name="com.android.settings.WIFI_TETHER_SETTINGS" />
+        </intent>
+        <!--
+            「返回车机」要�?resolveActivity(ACTION_MAIN + CATEGORY_HOME) 判断对方是不是真的桌�?            （见 utils/SystemHome）。targetSdk 30+ 的包可见性会过滤掉未声明的包，那个解析可能直�?            返回 null，于是按钮静默退�?moveTaskToBack —�?也就是这�?bug 原本要修的行为�?            这里显式声明 HOME 意图，让解析结果可信�?        -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <package android:name="com.byd.clusterdebug" />
+        <package android:name="com.byd.amapservice" />
+        <package android:name="com.ts.car.someip.service" />
+        <!-- Navigation apps the ICCOA SDK probes for on the head unit. -->
+        <package android:name="com.baidu.BaiduMap" />
+        <package android:name="com.autonavi.minimap" />
+    </queries>
+
+    <uses-feature
+        android:name="android.hardware.screen.landscape"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.wifi"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.network"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.bluetooth"
+        android:required="false" />
+    <!-- The ICCOA link advertises over BLE; without the advertiser there is nothing for CarWith
+         to discover. Declared non-required so an odd head unit without BLE can still install. -->
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
+        android:required="false" />
+    <!-- USB wired link (AOA). enableUsbDeviceDetection(true) is always on (iCAR03, 2026-11-17):
+         the receiver registers at runtime, this feature only declares the capability and stays
+         non-required so devices without a data port can still install. -->
+    <uses-feature
+        android:name="android.hardware.usb.host"
+        android:required="false" />
+
+    <!-- 对齐 MiAuto 0.1.4（issue #4）：此处不再声明自定义 NAVIGATION_UPDATE 权限。
+         contract 模块的 HeadUnit.packageName 仍为 com.andrerinas.headunitrevived，
+         该签名级权限名与 DiAuto 派生包同名，共存安装会 INSTALL_FAILED_DUPLICATE_PERMISSION。
+         导航广播统一走 NavigationUpdateIntent.BROADCAST_PERMISSION（由 HeadUnit.packageName 派生），
+         见 AapNavigationHelper.sendFullNavigationBroadcast。 -->
+
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <!-- CarPlay ���ߣ�2026-12-03����mDNS ���񹫸� _airplay._tcp �����鲥����
+         ȱ���� iPhone ��Զ���ֲ���������JmDNS �հ�ҲҪ���� -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission
+        android:name="android.permission.NEARBY_WIFI_DEVICES"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.BROADCAST_STICKY" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!-- iCAR03 方控：让微车流不再拦截方向盘媒体键的全局�?setting_global_fullscreen_tencentiot�?         该位�?ROM 的「腾�?IoT 全屏」开关，副作用是隐藏系统状态栏（实�?bit=1 �?StatusBar
+         窗口直接不可见），因此只�?*投屏页可见期�?*置位、离开即还原（CheryCanKeyBridge），
+         绝不能跟着会话走。签名级权限，普通安装需一次�?adb 授权�?         adb shell pm grant com.dpcar.app android.permission.WRITE_SECURE_SETTINGS
+         未授权时只降级为"车机与手机各切一�?，不影响 CAN 按键转发本身�?-->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
+    <!-- ================================================================================
+         ICCOA CarLink (小米 CarWith) 车机�?SDK 必需权限
+         与样本「智慧车联_v1.5.3�? 已验证的�?poc 工程逐条对齐�?         SDK �?BLE 广播、WiFi AP/P2P 会话协商、信任设�?Peer)数据库都依赖这些权限�?         缺失�?UCarAdapter.startAdvertise() 静默失败 —�?手机端根本发现不到车机，
+         表现为「不弹窗连接、界面无配对码、点按钮无效」�?
+         注（2026-10-24 G6 清理）：SDK 样本里的 BLUETOOTH_PRIVILEGED / LOCAL_MAC_ADDRESS /
+         NETWORK_SETTINGS / NETWORK_STACK / TETHER_PRIVILEGED / OVERRIDE_WIFI_CONFIG 均为
+         signature|privileged 级，普通安装永远不会被授予（granted=false），属死声明，已移除�?         AP 通道复用走「用户手开热点 + 同进程反射注入」，不依赖这些特权权�?         （见 analysis/2026-10-24-零权限热点引导与复用方案.md §2）。ACCESS_SUPERUSER 同批移除
+         （请�?root �?libsu 的运行时 su，不靠清单声明）�?         ================================================================================ -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.MANAGE_USB" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+    <application
+        android:name=".App"
+        android:hardwareAccelerated="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/title"
+        android:largeHeap="true"
+        android:supportsRtl="true"
+        android:localeConfig="@xml/locales_config"
+        android:resizeableActivity="${windowResizeable}"
+        tools:ignore="GoogleAppIndexingWarning">
+
+        <!-- 崩溃报告页跑在独立进程：主进程闪退被杀后仍能显示堆栈，用户截图即可反馈�?-->
+        <activity
+            android:name="com.qplay.app.CrashReportActivity"
+            android:process=":crash"
+            android:exported="false"
+            android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
+        <!--
+            iCAR03 修复�?026-11-15）：WeCar ROM 对可缩放（resizable）的第三方应用默认塞�?            右半屏停靠窗口；声明 resizeableActivity=false 的应用（亿联 7.3、Carlink 2.0.0001
+            实测）会拿到全屏容器。此�?application 级置 false 让所有页面全屏，
+            IcocaProjectionActivity 同步�?false（activity 级会覆盖 application 级）�?            ClusterHostActivity 保留 true（BYD 仪表盘副屏场景，与主屏窗口策略无关）�?        -->
+
+        <!--
+            Carries the instrument-cluster mirror on the cluster display. Never started from the
+            launcher: it is launched explicitly onto the cluster display with setLaunchDisplayId,
+            and only as a fallback when a Presentation cannot be composited there (the route
+            DiPlay's working DiLink 4.0 build uses). Translucent so the stock cluster read-outs
+            underneath stay visible.
+        -->
+        <activity
+            android:name=".cluster.ClusterHostActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@style/AppTheme.Translucent" />
+
+
+        <!--
+            Hosts the ICCOA CarLink (Xiaomi CarWith) phone stream. Not launched from the launcher:
+            MainActivity opens it once the ICCOA link reports Connected, or the user taps
+            "Open projection" on the standby screen. It owns the Surface the SDK casts into.
+        -->
+        <!--
+            投屏页单独一个任务（taskAffinity），这是「来回切屏不重建」的关键�?            首页 MainActivity �?singleTask，如果投屏页和它同任务，返回首页会把投屏页从栈上清掉�?            再点图标就是一次「销�?�?重建 �?重新绑定 Surface」，中间必然有一段等待关键帧的空白�?            分成两个任务 + FLAG_ACTIVITY_REORDER_TO_FRONT（见 utils/OwnScreenStart），
+            目标页只会被提到前台，实例和 Surface 都保留。与 DiPlay �?CarPlayHostActivity 同构�?        -->
+        <activity
+            android:name=".icoca.IcocaProjectionActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboardHidden"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="${windowResizeable}"
+            android:taskAffinity="com.dpcar.app.projection"
+            android:theme="@style/ProjectionTheme" />
+
+        <!-- CarLife 投屏页：百度 CarLife 协议车机端接收端，单�?task 避免切屏重建 Surface�?-->
+        <activity
+            android:name=".carlife.CarLifeProjectionActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboardHidden"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="${windowResizeable}"
+            android:taskAffinity="com.dpcar.app.carlife"
+            android:theme="@style/ProjectionTheme" />
+
+        <!-- CarPlay Ͷ��ҳ��2026-12-03����Э��ջ�� Wi-Fi Direct/�ȵ� + AirPlay��
+             ��Ƶ�� MediaCodec ֱ���������ҳ Surface������ task ���������ؽ��� -->
+        <activity
+            android:name=".carplay.CarPlayProjectionActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboardHidden"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="${windowResizeable}"
+            android:taskAffinity="com.dpcar.app.carplay"
+            android:theme="@style/ProjectionTheme" />
+
+        <!--
+            �ٶ� CarLife ������ SDK ��ͨ������2026-12-03 ������
+
+            SDK �Լ�����ע��д�����������**����**�ģ�
+                <service android:name="com.baidu.carlifevehicle.connect.ConnectService">
+                    <intent-filter><action android:name="com.baidu.carlifevehicle.connect.ConnectService" /></intent-filter>
+                    <meta-data android:name="verCode" android:value="1"/>
+                </service>
+
+            ֮ǰ������ֻ���� SDK Դ�롢û��������������� ConnectClient.bindConnectService()
+            �� "Unable to start service"���� catch ��ֻ��һ��ջ��������ǣ�
+              �� AOA ɨ���߳���Զ���� �� û���κ� USB �豸��ö�� �� �ֻ���ô�嶼�����ϣ�
+              �� Ͷ��ҳһֱͣ�ڡ��������Ӱٶ� CarLife������û���κδ���ɿ���
+            exported=false��ֻ�������̰󶨣������Ⱪ¶��
+        -->
+        <service
+            android:name="com.baidu.carlifevehicle.connect.ConnectService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.baidu.carlifevehicle.connect.ConnectService" />
+            </intent-filter>
+            <meta-data
+                android:name="verCode"
+                android:value="1" />
+        </service>
+
+        <activity
+            android:name=".main.MainActivity"
+            android:configChanges="keyboardHidden|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/SplashTheme">
+
+            <!-- Primary Launcher Filter -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <!-- Navigation Role Registration (allows selecting as default nav app) -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.APP_MAPS" />
+                <category android:name="android.intent.category.APP_NAVIGATION" />
+            </intent-filter>
+
+            <!-- Navigation Intent Filter (handles system navigate actions) -->
+            <intent-filter>
+                <action android:name="android.intent.action.NAVIGATE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+
+            <!-- Navigation Intent Filters & Deep Links -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="headunit" />
+                <data android:host="selfmode" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="geo" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="google.navigation" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="maps.google.com"
+                    android:scheme="http" />
+                <data
+                    android:host="maps.google.com"
+                    android:scheme="https" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".main.SettingsActivity"
+            android:label="@string/settings"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:theme="@style/AppTheme" />
+
+        <activity
+            android:name=".main.OnboardingActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/AppTheme" />
+
+        <service
+            android:name=".aap.AapService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice"
+            android:stopWithTask="false" />
+        <service android:name=".location.GpsLocationService" />
+
+        <!-- 半透明悬浮球：前台服务保证 TYPE_APPLICATION_OVERLAY 在车载 ROM 上稳定 -->
+        <service
+            android:name="com.qplay.app.floating.FloatingBallService"
+            android:exported="false" />
+
+        <!-- Handles proprietary headunit command intents (com.android.music.*,
+             com.syu.*, etc). MEDIA_BUTTON intents go to CarKeyReceiver below. -->
+        <receiver
+            android:name=".app.RemoteControlReceiver"
+            android:exported="true">
+            <intent-filter android:priority="1000">
+                <action android:name="com.android.music.musicservicecommand" />
+                <action android:name="com.android.music.playstatechanged" />
+                <action android:name="com.android.music.metachanged" />
+                <action android:name="com.android.music.playbackcomplete" />
+                <action android:name="com.android.music.queuechanged" />
+                <action android:name="com.syu.ms.action.external_command" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Comprehensive receiver for steering wheel and hardware buttons,
+             covering both standard Android events and proprietary Chinese headunit broadcasts. -->
+        <receiver
+            android:name=".connection.CarKeyReceiver"
+            android:exported="true">
+            <intent-filter android:priority="1000">
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+                <action android:name="hy.intent.action.MEDIA_BUTTON" />
+                <action android:name="com.nwd.action.ACTION_KEY_VALUE" />
+                <action android:name="com.microntek.irkeyUp" />
+                <action android:name="com.microntek.irkeyDown" />
+                <action android:name="com.winca.service.Setting.KEY_ACTION" />
+                <action android:name="android.intent.action.C3_HARDKEY" />
+                <action android:name="IKeyClick.KEY_CLICK" />
+                <action android:name="com.eryanet.music.prev" />
+                <action android:name="com.eryanet.music.next" />
+                <action android:name="com.eryanet.media.playorpause" />
+                <action android:name="com.eryanet.media.play" />
+                <action android:name="com.eryanet.media.pause" />
+                <action android:name="com.bz.action.phone.pickup" />
+                <action android:name="com.bz.action.phone.hangup" />
+                <action android:name="com.tencent.qqmusiccar.action.MEDIA_BUTTON_INNER_ONKEY" />
+                <action android:name="cn.kuwo.kwmusicauto.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".app.BootCompleteReceiver"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <!-- Standard Android boot -->
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.USER_UNLOCKED" />
+                <!-- Generic / OEM quick boot -->
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+                <!-- MediaTek IPO (Instant Power On) -->
+                <action android:name="com.mediatek.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.mediatek.intent.action.BOOT_IPO" />
+                <!-- FYT / GLSX head units (ACC ignition wake) -->
+                <action android:name="com.fyt.boot.ACCON" />
+                <action android:name="com.glsx.boot.ACCON" />
+                <action android:name="android.intent.action.ACTION_MT_COMMAND_SLEEP_OUT" />
+                <!-- Microntek / MTCD / PX3 head units (ACC wake) -->
+                <action android:name="com.cayboy.action.ACC_ON" />
+                <action android:name="com.carboy.action.ACC_ON" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".app.AutoStartReceiver"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".app.WifiAutoStartReceiver"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.net.wifi.STATE_CHANGE" />
+            </intent-filter>
+        </receiver>
+
+        <activity
+            android:name=".main.AutomationActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="com.andrerinas.openheadunit.ACTION_SET_NIGHT_MODE" />
+                <action android:name="com.andrerinas.openheadunit.ACTION_CONNECT" />
+                <action android:name="com.andrerinas.openheadunit.ACTION_DISCONNECT" />
+                <action android:name="com.andrerinas.openheadunit.ACTION_START_SELF_MODE" />
+                <action android:name="com.andrerinas.openheadunit.ACTION_STOP_SERVICE" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="connect"
+                    android:scheme="headunit" />
+                <data
+                    android:host="disconnect"
+                    android:scheme="headunit" />
+                <data
+                    android:host="nightmode"
+                    android:scheme="headunit" />
+                <data
+                    android:host="exit"
+                    android:scheme="headunit" />
+            </intent-filter>
+        </activity>
+
+        <!-- ================================================================================
+             ICCOA CarLink SDK 必需组件 —�?「手机扫不到车机」的直接根因
+             SDK 的整个传输栈都以独立 Service 形式运行，这些类定义在注入的 classes4.dex 里，
+             但必须在此显式注册，否则系统无法启动它们�?               · BluetoothLeService   BLE 广播/发现（手机能看到「QPlayCar」就靠它�?               · ShareLinkService     会话共享与链接协�?               · WifiApService        SoftAP 直连（投屏数据通道之一�?               · WifiP2pService       WiFi P2P 直连（投屏数据通道之二�?               · MultiInstanceInvalidationService  Room 跨进程失效（信任设备 Peer 表）
+
+             四个 com.share.connect.* 服务�?SDK dex 里都 extends android.app.Service（已�?dex
+             解析器核�?class_defs），�?lint 看到的是【纯签名存根】——存根为了保持可编译被抽平了
+             继承链，于是�?"must extend android.app.Service" 报成了误报。故在此定点抑制�?             ================================================================================ -->
+        <service
+            android:name="com.share.connect.ShareLinkService"
+            android:exported="false"
+            tools:ignore="Instantiatable" />
+
+        <service
+            android:name="com.share.connect.ble.BluetoothLeService"
+            android:exported="false"
+            tools:ignore="Instantiatable" />
+
+        <service
+            android:name="com.share.connect.wifiap.WifiApService"
+            android:exported="false"
+            tools:ignore="Instantiatable" />
+
+        <service
+            android:name="com.share.connect.wifip2p.WifiP2pService"
+            android:exported="false"
+            tools:ignore="Instantiatable" />
+
+        <service
+            android:name="androidx.room.MultiInstanceInvalidationService"
+            android:directBootAware="true"
+            android:exported="false" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/provider_paths" />
+        </provider>
+
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <!-- CarPlay Э��ջ��wheelplay shared���� VPN ���ط���
+             ���߽���ʱ CarPlayController �� bind ����������� AirPlay ����ͨ����
+             ���������ǡ�Unable to start service Intent �� not found���� ֱ��
+             "Could not bind the CarPlay AirPlay service" ������·ʧ�ܣ�ʵ�� 2026-12-03����
+             Ȩ�ޱ�����ϵͳ�� BIND_VPN_SERVICE���� SUPPORTS_ALWAYS_ON=false��
+             �����ɱ� App �Լ����𣬲�����ϵͳ�����Զ�����
+             ����Դ��wheelplay shared/src/main/AndroidManifest.xml�� -->
+        <service
+            android:name="com.shilapi.xcertplay.network.CarPlayVpnService"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:exported="false">
+            <meta-data
+                android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON"
+                android:value="false" />
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+
+        <!-- HiCar wired receiver entry page (third connection mode). Not exported. -->
+        <activity
+            android:name="com.qplay.hicar.HiCarActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboardHidden"
+            android:theme="@style/AppTheme" />
+
+        <!-- HiCar wired receiver: foreground service that keeps the socket alive while projecting. -->
+        <service
+            android:name="com.qplay.hicar.ConnectionService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <!-- 插线自动拉起（0.7.17 起默认启用）：任何匹配 usb_device_filter 的 USB 设备接入时
+             系统都会经此别名拉起 MainActivity（0.7.16 之前只匹配华为/荣耀，OPPO 等手机插线
+             毫无反应）。误拉（U 盘等）用设置 → 自动连接 → USB 拉起忽略列表拦；「插线时不再
+             弹窗」开关仍可整体关掉。 -->
+        <activity-alias
+            android:name="com.andrerinas.openheadunit.main.UsbAttachAlias"
+            android:targetActivity="com.andrerinas.openheadunit.main.MainActivity"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                android:resource="@xml/usb_device_filter" />
+        </activity-alias>
+        <!--
+            无线投屏的前台服务：只由本应用自己启动。
+        -->
+        <service
+            android:name="com.qplay.hicar.wireless.WirelessService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <!-- 开机自动打开（设置里的开关启停它，默认停用）：开机广播只有系统能发。 -->
+        <receiver
+            android:name="com.qplay.hicar.startup.BootStartReceiver"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            蓝牙连上自动连接：手机经典蓝牙连上 / 断开车机时由系统广播叫醒；设置里打开「蓝牙连上自动连接」
+            （且没开「只用数据线连接」）时才启用。广播只有系统能发。
+        -->
+        <receiver
+            android:name="com.qplay.hicar.wireless.BluetoothConnectionReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

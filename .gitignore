@@ -1,0 +1,19 @@
+# 构建产物与缓存
+build/
+.gradle/
+.kotlin/
+.cxx/
+*.hprof
+*.class
+
+# 签名与本地配置（绝不入库）
+*.jks
+*.keystore
+key.properties
+local.properties
+secrets.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store

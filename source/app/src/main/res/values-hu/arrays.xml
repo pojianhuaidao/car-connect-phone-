@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="night_mode">        <item>Auto (Napfelkelte/Napnyugta)</item>
+        <item>Világos</item>
+        <item>Sötét</item>
+        <item>Kézi idő</item>
+        <item>Fény érzékelő</item>
+        <item>Kijelző fényerő</item>
+        <item>Autó fényszóró jelzés (ILL+)</item>
+        <item>Hely (terület szerint)</item>
+</string-array>
+
+    <string-array name="app_theme">        <item>Automatikus (Rendszer)</item>
+        <item>Világos</item>
+        <item>Sötét</item>
+        <item>Extra sötét</item>
+        <item>Automatikus (Napkelte/Napnyugta)</item>
+        <item>Kézi idő</item>
+        <item>Fényérzékelő</item>
+        <item>Képernyő fényereje</item>
+        <item>Autó fényszóró jelzés (ILL+)</item>
+        <item>Hely (terület szerint)</item>
+</string-array>
+
+
+</resources>

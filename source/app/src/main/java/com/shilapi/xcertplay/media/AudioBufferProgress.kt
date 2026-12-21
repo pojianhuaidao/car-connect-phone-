@@ -1,0 +1,29 @@
+/*
+ * Derived from DiPlay (https://github.com/shihabal3amri/DiPlay) / xcertplay (https://github.com/5415/xcertplay),
+ * licensed under the GNU General Public License v3.0 (see licenses/GPL-3.0.txt).
+ * Modified for DPCar 0.1.0 (2026-12-18): rebrand, resource cleanup, build integration.
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+package com.shilapi.xcertplay.media
+
+/** Tracks the unsigned AudioTrack head across wrap without flushing already queued sound. */
+internal class AudioBufferProgress(private val frameBytes: Int) {
+    private var writtenBytes = 0L
+    private var playedFrames = 0L
+    private var lastHead = 0L
+
+    fun reset() { writtenBytes = 0L; playedFrames = 0L; lastHead = 0L }
+
+    fun written(bytes: Int) { writtenBytes += bytes }
+
+    fun queuedBytes(rawHead: Int): Long {
+        val head = rawHead.toLong() and 0xffff_ffffL
+        playedFrames += (head - lastHead) and 0xffff_ffffL
+        lastHead = head
+        return (writtenBytes - playedFrames * frameBytes).coerceAtLeast(0)
+    }
+
+    fun shouldRebuffer(audioType: String, playing: Boolean, underrunSinceStart: Boolean,
+        compressedQueueEmpty: Boolean, rawHead: Int): Boolean =
+        audioType == "media" && playing && underrunSinceStart && compressedQueueEmpty && queuedBytes(rawHead) == 0L
+}

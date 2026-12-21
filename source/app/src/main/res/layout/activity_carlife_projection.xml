@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CarLife 投屏页：全屏 SurfaceView + 加载占位 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black">
+
+    <!-- 视频宿主：SurfaceView 按视频宽高比等比缩放居中（留边用黑底，用户 2026-12-03 反馈投屏页不要蓝色）。 -->
+    <FrameLayout
+        android:id="@+id/carlife_surface_host"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <SurfaceView
+            android:id="@+id/carlife_surface"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center" />
+    </FrameLayout>
+
+    <!-- 加载占位：连接中显示，连接成功后隐藏 -->
+    <LinearLayout
+        android:id="@+id/carlife_loading"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="visible">
+
+        <ProgressBar
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:indeterminate="true" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/carlife_connecting"
+            android:textColor="@android:color/white"
+            android:textSize="20sp" />
+
+        <!-- 明细状态：把「卡在哪一步」写出来（扫描 USB / 申请权限 / 切 AOA / 握手）。
+             之前只有一个转圈，手机连不上时用户完全看不出是哪一环断了。 -->
+        <TextView
+            android:id="@+id/carlife_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:paddingStart="40dp"
+            android:paddingEnd="40dp"
+            android:textColor="#B3FFFFFF"
+            android:textSize="15sp"
+            android:text="" />
+    </LinearLayout>
+</FrameLayout>

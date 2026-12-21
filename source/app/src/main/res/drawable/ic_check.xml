@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!--
+      不再写 android:tint：tint 会覆盖 fillColor，两处都写着的时候只有 tint 生效，
+      于是「浅色下把勾压深」这件事根本没发生过（da_ok 有白天/夜间两份取值）。
+    -->
+    <path
+        android:fillColor="@color/da_ok"
+        android:pathData="M9,16.17L4.83,12l-1.42,1.41L9,19 21,7l-1.41,-1.41z" />
+</vector>

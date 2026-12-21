@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DPCar 应用内 logo（顶栏 / 闪屏 / 关于页）：与启动图标同款——蓝色圆角底 + 白色几何字母 D（方案 B） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp" android:viewportWidth="40" android:viewportHeight="40">
+    <path android:fillColor="@color/da_accent"
+        android:pathData="M11,1h18a10,10 0 0 1 10,10v18a10,10 0 0 1 -10,10h-18a10,10 0 0 1 -10,-10v-18a10,10 0 0 1 10,-10z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12.7,11.11 H18.89 A8.889,8.889 0 0 1 18.89,28.89 H12.7 Q12.22,28.89 12.22,28.4 V11.6 Q12.22,11.11 12.7,11.11 Z M16.67,15.19 H18.89 A4.815,4.815 0 0 1 18.89,24.81 H16.67 Z" />
+</vector>

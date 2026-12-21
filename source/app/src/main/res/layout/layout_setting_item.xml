@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 预览 s-row：高 86dp，标题 18sp semibold 左 / 值胶囊 16sp 右 + 箭头 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="86dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="14dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/settingName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:lineSpacingExtra="1dp"
+            android:textColor="@color/da_text"
+            android:textSize="18sp"
+            tools:text="应用语言" />
+
+        <TextView
+            android:id="@+id/settingDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:lineSpacingExtra="2dp"
+            android:textColor="@color/da_muted"
+            android:textSize="13.5sp"
+            android:visibility="gone"
+            tools:text="说明文字" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/settingBadge"
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/bg_setting_badge_dot"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/settingValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="18dp"
+        android:background="@drawable/bg_val_pill"
+        android:drawableEnd="@drawable/ic_chevron_small"
+        android:drawablePadding="8dp"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center_vertical"
+        android:minWidth="104dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="9dp"
+        android:paddingBottom="9dp"
+        android:textColor="@color/da_text"
+        android:textSize="16sp"
+        tools:text="跟随系统" />
+
+    <!-- 无值行（说明型入口）：右侧 46dp 圆角箭头瓦片（预览 .s-go） -->
+    <TextView
+        android:id="@+id/settingChevron"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
+        android:layout_marginStart="12dp"
+        android:background="@drawable/bg_val_pill"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:text="›"
+        android:textColor="#8A99AE"
+        android:textSize="22sp" />
+</LinearLayout>

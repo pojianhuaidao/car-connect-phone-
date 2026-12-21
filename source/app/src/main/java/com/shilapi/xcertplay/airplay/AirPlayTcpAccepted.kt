@@ -1,0 +1,39 @@
+/*
+ * Derived from DiPlay (https://github.com/shihabal3amri/DiPlay) / xcertplay (https://github.com/5415/xcertplay),
+ * licensed under the GNU General Public License v3.0 (see licenses/GPL-3.0.txt).
+ * Modified for DPCar 0.1.0 (2026-12-18): rebrand, resource cleanup, build integration.
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+package com.shilapi.xcertplay.airplay
+
+import java.net.InetAddress
+import java.net.NetworkInterface
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.concurrent.atomic.AtomicLong
+
+/** 每次绑定生成独立身份，防止旧 accept 和旧清理作用于新 listener。 */
+class AirPlayListenerIdentity(val generation: Int) {
+    val id: Long = nextId.incrementAndGet()
+    private companion object { val nextId = AtomicLong() }
+}
+
+data class AirPlayTcpAccepted(
+    val listener: AirPlayListenerIdentity,
+    val internal: Boolean,
+    val acceptedAtNanos: Long,
+)
+
+internal fun isInternalAirPlayPeer(peer: InetAddress, local: InetAddress): Boolean =
+    peer.isLoopbackAddress || peer == local ||
+        runCatching { NetworkInterface.getByInetAddress(peer) != null }.getOrDefault(true)
+
+/** Accept data connections only from the control-session peer, closing strangers unread. */
+internal fun ServerSocket.acceptFrom(expected: InetAddress, onRejected: (InetAddress) -> Unit = {}): Socket {
+    while (true) {
+        val socket = accept()
+        if (socket.inetAddress == expected) return socket
+        safeClose(socket)
+        onRejected(socket.inetAddress)
+    }
+}

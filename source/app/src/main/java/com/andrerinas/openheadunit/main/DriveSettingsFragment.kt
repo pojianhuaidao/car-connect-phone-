@@ -1,0 +1,109 @@
+package com.andrerinas.openheadunit.main
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.View
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
+import com.andrerinas.openheadunit.App
+import com.andrerinas.openheadunit.R
+import com.andrerinas.openheadunit.utils.AppPermissions
+import com.qplay.app.floating.FloatingBallService
+import com.google.android.material.materialswitch.MaterialSwitch
+
+/**
+ * 设置根页（2026-12-05 用户要求）：通用设置入口。
+ *  - 连接设置 / 设备信息 / 自动连接 / 显示与性能 / 权限 / 关于 / 悬浮球 / 投屏下滑。
+ *  - HiCar 配置入口已随 2026-12-07 调整收进「连接设置」页（和连接方式放一起）。
+ *  - CarLink 的连接方式/分辨率/帧率首页已有档位；CarPlay 设置卡内容就是首页
+ *    mode_hint_carplay 同一串文案 —— 两者重复，已移除。
+ */
+class DriveSettingsFragment : Fragment(R.layout.fragment_drive_settings) {
+
+
+    // 悬浮球需要「显示在其他应用上层」权限。从系统设置页回来后按实际授权结果落盘。
+    private val overlayLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        val ctx = context ?: return@registerForActivityResult
+        val sw = view?.findViewById<MaterialSwitch>(R.id.da_floating_ball_switch) ?: return@registerForActivityResult
+        val granted = AppPermissions.isOverlayGranted(ctx)
+        sw.isChecked = granted
+        App.provide(ctx).settings.floatingBallEnabled = granted
+        if (granted) {
+            FloatingBallService.start(ctx)
+            Toast.makeText(ctx, R.string.floating_ball_enabled, Toast.LENGTH_SHORT).show()
+        } else {
+            FloatingBallService.stop(ctx)
+            Toast.makeText(ctx, R.string.floating_ball_permission_required, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        view.findViewById<View>(R.id.drive_back).setOnClickListener {
+            requireActivity().finish()
+        }
+        mapOf(
+            R.id.da_connection_setup to R.id.connectionSetupFragment,
+            // 设备信息单独拎出来放在「连接设置」正下方（2026-12-02 用户要求），
+            // 不再藏在「显示与性能」→ 完整列表 → 滚到底部的「信息」分类里。
+            R.id.da_device_info to R.id.deviceInfoFragment,
+            R.id.da_automation to R.id.autoStartFragment,
+            R.id.da_display to R.id.settingsFragment,
+            R.id.da_permissions to R.id.permissionsFragment,
+            R.id.da_about to R.id.aboutFragment,
+        ).forEach { (card, destination) ->
+            view.findViewById<View>(card).setOnClickListener {
+                findNavController().navigate(destination)
+            }
+        }
+
+        bindFloatingBallSwitch(view)
+        bindProjectionSwipeSwitch(view)
+    }
+
+    private fun bindProjectionSwipeSwitch(view: View) {
+        val sw = view.findViewById<MaterialSwitch>(R.id.da_projection_swipe_switch) ?: return
+        val ctx = context ?: return
+        sw.isChecked = App.provide(ctx).settings.projectionSwipeToDesktop
+        sw.setOnCheckedChangeListener { _, checked ->
+            val c = context ?: return@setOnCheckedChangeListener
+            App.provide(c).settings.projectionSwipeToDesktop = checked
+            Toast.makeText(
+                c,
+                if (checked) R.string.projection_swipe_to_desktop_on else R.string.projection_swipe_to_desktop_off,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun bindFloatingBallSwitch(view: View) {
+        val sw = view.findViewById<MaterialSwitch>(R.id.da_floating_ball_switch) ?: return
+        val ctx = context ?: return
+        // 用赋值而不是 setOnCheckedChangeListener，避免初始化回调用户没点就改设置。
+        sw.isChecked = App.provide(ctx).settings.floatingBallEnabled
+        sw.setOnCheckedChangeListener { _, checked ->
+            val c = context ?: return@setOnCheckedChangeListener
+            if (checked && !AppPermissions.isOverlayGranted(c)) {
+                sw.isChecked = false
+                val intent = Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+                try {
+                    overlayLauncher.launch(intent.apply { data = Uri.parse("package:${c.packageName}") })
+                } catch (_: Exception) {
+                    overlayLauncher.launch(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
+                }
+                Toast.makeText(c, R.string.floating_ball_permission_required, Toast.LENGTH_LONG).show()
+                return@setOnCheckedChangeListener
+            }
+            App.provide(c).settings.floatingBallEnabled = checked
+            if (checked) FloatingBallService.start(c) else FloatingBallService.stop(c)
+            Toast.makeText(
+                c,
+                if (checked) R.string.floating_ball_enabled else R.string.floating_ball_disabled,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+}
